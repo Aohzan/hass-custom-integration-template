@@ -44,7 +44,7 @@ Minimum Home Assistant version: **2026.11.0**, Python **3.14**.
 | `scripts/lint` | Format, lint, type check (ty) and check the translations |
 | `uv run pytest` | Tests, `--snapshot-update` to update the snapshots, `--cov` for the coverage |
 | `python3 scripts/sync_requirements.py` | Pin the manifest requirements to `uv.lock`, `--check` to check them against the oldest supported Home Assistant |
-| `python3 scripts/check_translations.py` | Check the translations, `--fix` copies `strings.json` to `translations/en.json` |
+| `python3 scripts/check_translations.py` | Check that every translation has the keys of `translations/en.json` |
 
 In VS Code, **F5** ("Home Assistant") starts Home Assistant under the debugger, breakpoints work in the integration. No container is needed: Home Assistant runs from `.venv` and finds the integration through `PYTHONPATH` (`custom_components` is a namespace package).
 
@@ -56,12 +56,13 @@ In VS Code, **F5** ("Home Assistant") starts Home Assistant under the debugger, 
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/): semantic-release computes the version from them (`fix` → patch, `feat` → minor, `!` or `BREAKING CHANGE` → major), writes `CHANGELOG.md`, the manifest version and the GitHub release with `release.zip`.
 - Schemas use [probatio](https://github.com/home-assistant-libs/probatio), the validation library of Home Assistant since 2026.9, not voluptuous.
 - ty checks the integration and the scripts; its configuration in `pyproject.toml` ignores two rules that flag the Home Assistant entity idioms (cached properties overridden by properties, narrowed `entity_description`).
-- `strings.json` is the source of the translations, in plain text: `translations/en.json` is a copy, the other languages have the same keys.
+- `translations/en.json` is the source of the translations, the other languages have the same keys. Custom integrations have no `strings.json`.
 - Entities use `has_entity_name` with a `translation_key` or a device class, icons are in `icons.json`. Unique IDs never change; migrate them in `async_migrate_entry` when they must.
 - No update listener: `OptionsFlowWithReload` reloads the entry. Home Assistant rejects an update listener together with the reloading methods of config flows from 2026.12.
-- The shared abort reasons (`reauth_successful`, `reconfigure_successful`, `already_in_progress`, `single_instance_allowed`, OAuth ones) are translated by Home Assistant: don't add them to `strings.json`.
+- The shared abort reasons (`reauth_successful`, `reconfigure_successful`, `already_in_progress`, `single_instance_allowed`, OAuth ones) are translated by Home Assistant: don't add them to `translations/en.json`.
 - Requirements: pin a library with `==` from `uv.lock`, except a library that Home Assistant core already pins: hassfest requires `>=` for it.
 - Brand images go in `custom_components/<domain>/brand/` (`icon.png`, `icon@2x.png`, `logo.png`, `logo@2x.png`, `dark_*` variants): no pull request to home-assistant/brands is needed.
+- In `README.md`, wrap the parts only useful on GitHub (badges, installation, development) in `<!-- ha-marketplace:exclude-start -->` and `<!-- ha-marketplace:exclude-end -->`: the Marketplace hides them from Home Assistant 2026.12.
 - `categories` in `manifest.json` (one to three, see the [integration categories](https://contributors.home-assistant.io/core/integrations/categories/)): the HACS validation warns without them.
 
 Follow the [developer blog](https://contributors.home-assistant.io/blog) for the deprecations of Home Assistant.
